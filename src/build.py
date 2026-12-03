@@ -1,14 +1,19 @@
 import json, re, glob, importlib.util, sys, os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 PARTS = [
-    dict(id="nombres", title="Nombres et calculs", color="var(--blue)"),
-    dict(id="fonctions", title="Fonctions", color="var(--red)"),
-    dict(id="geometrie", title="Géométrie", color="var(--teal)"),
-    dict(id="stats", title="Statistiques et probabilités", color="var(--amber)"),
-    dict(id="transversal", title="Parties transversales", color="var(--slate)"),
+    dict(id="nombres", subject="maths", title="Nombres et calculs", color="var(--blue)"),
+    dict(id="fonctions", subject="maths", title="Fonctions", color="var(--red)"),
+    dict(id="geometrie", subject="maths", title="Géométrie", color="var(--teal)"),
+    dict(id="stats", subject="maths", title="Statistiques et probabilités", color="var(--amber)"),
+    dict(id="transversal", subject="maths", title="Parties transversales", color="var(--slate)"),
+    dict(id="matiere", subject="pc", title="Constitution et transformations de la matière", color="var(--teal)"),
+    dict(id="mouvement", subject="pc", title="Mouvement et interactions", color="var(--red)"),
+    dict(id="ondes", subject="pc", title="Ondes et signaux", color="var(--blue)"),
+    dict(id="mesures", subject="pc", title="Mesures et incertitudes", color="var(--slate)"),
 ]
 chapters = []
-for f in sorted(glob.glob("content/c*.py")):
+sys.path.insert(0, os.path.abspath("content"))
+for f in sorted(glob.glob("content/[a-z]*.py")):
     spec = importlib.util.spec_from_file_location(os.path.basename(f)[:-3], f)
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     chapters.append(m.CH)
@@ -17,7 +22,7 @@ chapters.sort(key=lambda c: order.index(c["part"]))
 
 MATH = re.compile(r"\$\$.+?\$\$|\$[^$]+?\$", re.S)
 def fixc(s):
-    return MATH.sub(lambda m: re.sub(r"(\d),(\d)", r"\1{,}\2", m.group(0)).replace("<", "\\lt ").replace(">", "\\gt "), s)
+    return MATH.sub(lambda m: re.sub(r"(\d),(\d)", r"\1{,}\2", m.group(0)).replace("<", "\\lt "), s)
 REL = {"iff","approx","le","ge","leq","geq","neq","Rightarrow","Leftarrow","lt","gt","cup"}
 def vlen(s):
     s = re.sub(r"\\(dfrac|frac)\{([^{}]*)\}\{([^{}]*)\}", lambda m: max(m.group(2), m.group(3), key=len), s)

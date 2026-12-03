@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maths Seconde — révisions</title>
+<title>Révisions Seconde — maths et physique-chimie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
@@ -78,6 +78,10 @@ input,textarea{font:inherit;font-size:16px;border:1.5px solid var(--line);backgr
 .chc .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:6px}
 .tag{font-size:12px;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--mut);white-space:nowrap}
 .tag.tr{background:var(--hl);color:var(--ink)}
+.subj{display:flex;gap:4px;margin:16px 0 0;background:var(--soft);padding:4px;border-radius:14px;width:max-content;max-width:100%}
+.subj a{padding:8px 16px;border-radius:11px;text-decoration:none;color:var(--ink);font-weight:600;min-height:42px;display:flex;align-items:center;white-space:nowrap}
+.subj a[aria-current=page]{background:var(--card);box-shadow:0 1px 5px rgb(0 0 0/.14)}
+.lens,.spec,.circ{width:100%;max-width:560px;margin:10px auto;position:relative}.lens svg,.spec svg,.circ svg{display:block;width:100%;height:auto}
 .how{background:var(--card);border:1.5px dashed var(--line);border-radius:16px;padding:16px 18px;margin:28px 0}
 .how ol{margin:.4em 0 0;padding-left:1.3em}.how li{margin:.25em 0}
 .soon{color:var(--mut);font-size:14px}
@@ -112,6 +116,7 @@ details.demo summary{cursor:pointer;font-weight:600;min-height:32px}
 .mjx{overflow-x:auto;overflow-y:hidden;max-width:100%}
 mjx-container.wide{display:block!important;overflow-x:auto;overflow-y:hidden;max-width:100%;margin:.35em 0;padding:2px 0}
 mjx-container.wide>svg{max-width:100%;height:auto}
+mjx-container[display=true]>svg{max-width:100%;height:auto}
 mjx-container[display=true]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:4px 0}
 table{border-collapse:collapse;margin:10px 0}
 pre{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:14.5px;line-height:1.5;overflow-x:auto;margin:10px 0}
@@ -183,6 +188,7 @@ td,th{border:1px solid var(--line);padding:6px 10px;text-align:center}
 .rev{font-size:15px}.rev li{margin:8px 0}
 .nav2{display:flex;justify-content:space-between;gap:10px;margin:20px 0;flex-wrap:wrap}
 .mjwarn{background:var(--hl);border-radius:10px;padding:8px 12px;font-size:14px;margin:10px 0}
+@media(max-width:600px){table.stack tr:first-child{display:none}table.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}table.stack td{display:block;border:0;padding:2px 0 2px 7.6em;text-align:left;position:relative;min-height:1.6em}table.stack td::before{content:attr(data-l);position:absolute;left:0;width:7.2em;color:var(--mut);font-size:13px;line-height:1.3}}
 @media(max-width:700px){
  .tv td,.tv th{min-width:28px;padding:4px 5px}
  .tv th{font-size:14px}
@@ -193,10 +199,13 @@ td,th{border:1px solid var(--line);padding:6px 10px;text-align:center}
  body{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.cap{font-size:.85rem;color:var(--mut);text-align:center;margin:-2px 0 14px}
+.tp td,.tp th{padding:3px 6px;min-width:34px;line-height:1.15;text-align:center}
+@media (max-width:420px){pre{font-size:12.5px;padding:10px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="#accueil"><i></i><span>Maths 2<sup>de</sup></span></a><span class="sp"></span><span id="tm"></span><span class="pill" id="tp"></span></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="#accueil"><i></i><span>Révisions 2<sup>de</sup></span></a><span class="sp"></span><span id="tm"></span><span class="pill" id="tp"></span></div></header>
 <main id="app" class="wrap"><p style="padding:40px 0">Chargement des fiches…</p></main>
 <script type="application/json" id="data">/*DATA*/</script>
 <script>
@@ -210,6 +219,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmt=(x,d=4)=>{if(!isFinite(x))return String(x);let s=(+x.toFixed(d)).toString();return s.replace('.',',').replace('-','−')};
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
 const partOf=c=>PARTS.find(p=>p.id===c.part);
+const SUBJ={maths:{id:'maths',name:'Maths',hash:'maths'},pc:{id:'pc',name:'Physique-chimie',hash:'physique'}};
+const subOf=c=>partOf(c).subject;
+const chOf=s=>CH.filter(c=>subOf(c)===s);
+let SUB='maths';try{SUB=localStorage.getItem('maths2de.sub')||'maths'}catch(e){}if(!SUBJ[SUB])SUB='maths';
+const setSub=x=>{SUB=x;try{localStorage.setItem('maths2de.sub',x)}catch(e){}};
 
 /* ---------- mémoire locale ---------- */
 const KEY='maths2de.v1';
@@ -220,11 +234,11 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ---------- formules ---------- */
 const pend=new Set();
 let mjq=Promise.resolve();
-const widen=el=>{for(const c of el.querySelectorAll('mjx-container:not([display]):not(.wide)')){const b=c.parentElement.closest('p,li,div,td,label,button,span.q')||c.parentElement;const w=b.clientWidth;if(w>0&&c.getBoundingClientRect().width>w-6)c.classList.add('wide')}};
+const widen=el=>{for(const c of el.querySelectorAll('mjx-container:not([display]):not(.wide)')){const b=c.parentElement.closest('p,li,div,td,label,button,span.q')||c.parentElement;const st=getComputedStyle(b);const w=b.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight);if(w>0&&c.getBoundingClientRect().width>w-4)c.classList.add('wide')}};
 const ts=el=>{mjq=mjq.then(()=>el.isConnected?MathJax.typesetPromise([el]).then(()=>widen(el)):null).catch(()=>{})};
 function tex(el){if(window.__mjOk&&MathJax.typesetPromise)ts(el);else pend.add(el)}
 window.__mjReady=()=>{pend.forEach(ts);pend.clear();const w=$('.mjwarn');w&&w.remove()};
-const fixc=s=>typeof s!=='string'?s:s.replace(/\$\$?[^$]+\$\$?/g,m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/</g,'\\lt ').replace(/>/g,'\\gt '));
+const fixc=s=>typeof s!=='string'?s:s.replace(/\$\$?[^$]+\$\$?/g,m=>m.replace(/(\d),(\d)/g,'$1{,}$2').replace(/</g,'\\lt '));
 setTimeout(()=>{if(!window.__mjOk&&!$('.mjwarn')){const d=document.createElement('div');d.className='mjwarn';d.textContent='Les formules mathématiques mettent du temps à s’afficher (connexion lente). Elles apparaîtront dès qu’elles seront chargées.';app.prepend(d)}},9000);
 
 /* ---------- Claude (si disponible) ---------- */
@@ -240,44 +254,71 @@ async function askAI(prompt,out){
  catch(e){if(e&&e.code==='not_granted'){document.body.classList.remove('has-ai');out.classList.remove('on')}
   else out.innerHTML='<span class="who">Claude</span>'+(e&&e.code==='rate_limited'?'Beaucoup de questions d’affilée : réessaie dans une minute.':'Impossible de joindre Claude pour le moment.')}
 }
-const PROF='Tu es un professeur de mathématiques de lycée en France, patient et très clair. Tu aides une élève de Seconde générale (programme 2026) qui a des difficultés en maths. ';
-const FORMAT='\n\nRéponds en français, en 180 mots maximum, avec des phrases courtes et des étapes numérotées si utile. Écris toutes les formules en LaTeX entre $...$. Pas de titre. Ne donne pas de réponse à un autre exercice que celui-ci. Termine par une mini-question pour vérifier qu’elle a compris.';
+const prof=c=>`Tu es un professeur de ${subOf(c)==='pc'?'physique-chimie':'mathématiques'} de lycée en France, patient et très clair. Tu aides une élève de Seconde générale (programme ${subOf(c)==='pc'?'de physique-chimie 2019':'de maths 2026'}) qui a des difficultés dans cette matière. `;
+const FORMAT='\n\nRéponds en français, en 180 mots maximum, avec des phrases courtes et des étapes numérotées si utile. Écris toutes les formules en LaTeX entre $...$ et donne toujours les unités. Pas de titre. Ne donne pas de réponse à un autre exercice que celui-ci. Termine par une mini-question pour vérifier qu’elle a compris.';
 
 /* ---------- widgets graphiques ---------- */
 const COL=['var(--blue)','var(--red)','var(--teal)','var(--amber)'];
 function mk(tag,at,par){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);par&&par.appendChild(e);return e}
+function vtxt(svg,l,attrs){
+ /* texte SVG avec flèches de vecteur dessinées (le caractère combinant U+20D7 s'affiche mal dans les polices) et indices */
+ const e=mk('text',attrs,svg);if(l.indexOf('⃗')<0){e.textContent=l;return e}
+ const segs=[],arr=[];let i=0,pos=0;const ch=[...l];
+ while(i<ch.length){const c=ch[i];
+  if(ch[i+1]==='⃗'){let st=pos;if(segs.length&&!segs[segs.length-1].sub&&/Δ$/.test(segs[segs.length-1].t)){st=pos-1}
+   segs.push({t:c});arr.push([st,pos,/[A-ZΔ]/.test(c)||st<pos]);pos++;i+=2;
+   let sub='';if(/[0-9i]/.test(ch[i]||'')){while(i<ch.length&&/[0-9a-z+]/.test(ch[i])){sub+=ch[i];i++}}
+   if(sub){segs.push({t:sub,sub:true});pos+=sub.length}continue}
+  if(segs.length&&!segs[segs.length-1].sub)segs[segs.length-1].t+=c;else segs.push({t:c});pos++;i++}
+ const fs=+(attrs['font-size']||16);
+ segs.forEach(g=>{const t=mk('tspan',g.sub?{'font-size':Math.round(fs*0.68),dy:fs*0.22}:{dy:0},e);t.textContent=g.t;
+  if(g.sub){g.after=true}});
+ /* remettre la ligne de base après un indice */
+ const ts=e.querySelectorAll('tspan');for(let k=1;k<ts.length;k++){if(segs[k-1].sub&&!segs[k].sub)ts[k].setAttribute('dy',-fs*0.22)}
+ try{const y0=+attrs.y;arr.forEach(([a,b,up])=>{const A=e.getExtentOfChar(a),B=e.getExtentOfChar(b);const x1=A.x+1,x2=B.x+B.width-0.5,y=y0-fs*(up?0.86:0.66);
+   if(!(x2>x1))throw 0;const col=attrs.fill||'var(--ink)';
+   mk('path',{d:`M${x1},${y}L${x2-1},${y}`,stroke:col,'stroke-width':Math.max(1.4,fs/13),fill:'none'},svg);
+   mk('path',{d:`M${x2+1.5},${y}l-5,-3v6z`,fill:col},svg)})}
+ catch(err){e.textContent=l}
+ return e;
+}
 function graph(el){
  const xr=(el.dataset.x||'-5,5').split(',').map(Number),yr=(el.dataset.y||'-5,5').split(',').map(Number);
- const fs=(el.dataset.f||'').split(';').filter(Boolean).map((s,i)=>{const[e,l,c]=s.split('|');return{f:new Function('x','return '+e),l,c:c?COL[+c]:COL[i%4]}});
+ const fs=(el.dataset.f||'').split(';').filter(Boolean).map((s,i)=>{const[e,l,c,lx]=s.split('|');return{f:new Function('x','return '+e),l,c:c?COL[+c]:COL[i%4],lx:lx===undefined||lx===''?null:+lx}});
  const rows=k=>(el.dataset[k]||'').split(';').filter(Boolean).map(s=>s.split(','));
- const vs=rows('v'),ps=rows('p');const ratio=(yr[1]-yr[0])/(xr[1]-xr[0]);
+ const vs=rows('v'),ps=rows('p'),ax=+(el.dataset.ox||0),ay=+(el.dataset.oy||0);const ratio=(yr[1]-yr[0])/(xr[1]-xr[0]);
  const svg=mk('svg',{role:'img','aria-label':el.dataset.alt||'graphique'},el);
  const draw=()=>{
-  const W=el.clientWidth;if(!W)return;const H=Math.round(Math.min(W*ratio,W*1.25,460));if(el.style.height!==H+'px')el.style.height=H+'px';
+  const W=el.clientWidth;if(!W)return;const H=Math.round(el.dataset.r?W*+el.dataset.r:Math.max(W*0.55,Math.min(W*ratio,W*1.25,460)));if(el.style.height!==H+'px')el.style.height=H+'px';
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
   const X=x=>(x-xr[0])/(xr[1]-xr[0])*W,Y=y=>H-(y-yr[0])/(yr[1]-yr[0])*H;
   const d=mk('defs',{},svg);
   COL.forEach((c,i)=>{const m=mk('marker',{id:'ar'+i+el.dataset.k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},d);mk('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)});
-  const st=(xr[1]-xr[0])>24?5:(xr[1]-xr[0])>12?2:1,small=W<400;
-  for(let x=Math.ceil(xr[0]);x<=xr[1];x++)mk('line',{x1:X(x),x2:X(x),y1:0,y2:H,stroke:'var(--grid)','stroke-width':1},svg);
-  for(let y=Math.ceil(yr[0]);y<=yr[1];y++)mk('line',{y1:Y(y),y2:Y(y),x1:0,x2:W,stroke:'var(--grid)','stroke-width':1},svg);
-  if(yr[0]<=0&&yr[1]>=0)mk('line',{x1:0,x2:W,y1:Y(0),y2:Y(0),stroke:'var(--ink)','stroke-width':1.3},svg);
-  if(xr[0]<=0&&xr[1]>=0)mk('line',{y1:0,y2:H,x1:X(0),x2:X(0),stroke:'var(--ink)','stroke-width':1.3},svg);
+  const nice=v=>{const q=Math.pow(10,Math.floor(Math.log10(v))),m=v/q;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*q};
+  const spx=xr[1]-xr[0],spy=yr[1]-yr[0],gx=el.dataset.gx?+el.dataset.gx:spx<=24?1:nice(spx/10),gy=el.dataset.gy?+el.dataset.gy:spy<=24?1:nice(spy/10);
+  const st=spx>24?5:spx>12?2:1,small=W<400,phys=spx>24||spy>24||!!el.dataset.gx||!!el.dataset.gy;
+  for(let x=Math.ceil(xr[0]/gx-1e-9)*gx;x<=xr[1]+1e-9;x+=gx)mk('line',{x1:X(x),x2:X(x),y1:0,y2:H,stroke:'var(--grid)','stroke-width':1},svg);
+  for(let y=Math.ceil(yr[0]/gy-1e-9)*gy;y<=yr[1]+1e-9;y+=gy)mk('line',{y1:Y(y),y2:Y(y),x1:0,x2:W,stroke:'var(--grid)','stroke-width':1},svg);
+  if(yr[0]<=ay&&yr[1]>=ay)mk('line',{x1:0,x2:W,y1:Y(ay),y2:Y(ay),stroke:'var(--ink)','stroke-width':1.3},svg);
+  if(xr[0]<=ax&&xr[1]>=ax)mk('line',{y1:0,y2:H,x1:X(ax),x2:X(ax),stroke:'var(--ink)','stroke-width':1.3},svg);
   const lab=(t,x,y,a)=>{const e=mk('text',Object.assign({x,y,'font-size':11,fill:'var(--mut)','font-family':'Lexend,sans-serif'},a||{}),svg);e.textContent=t};
-  const sx=small&&st===1?2:st;
-  for(let x=Math.ceil(xr[0]/sx)*sx;x<=xr[1];x+=sx)if(x&&x>xr[0]&&x<xr[1]&&yr[0]<=0&&yr[1]>=0)lab(fmt(x),X(x),Math.min(H-3,Y(0)+14),{'text-anchor':'middle'});
-  for(let y=Math.ceil(yr[0]/sx)*sx;y<=yr[1];y+=sx)if(y&&y>yr[0]&&y<yr[1]&&xr[0]<=0&&xr[1]>=0)lab(fmt(y),X(0)-5,Y(y)+4,{'text-anchor':'end'});
-  if(xr[0]<=0&&xr[1]>=0&&yr[0]<=0&&yr[1]>=0)lab('O',X(0)-5,Y(0)+14,{'text-anchor':'end'});
+  const sx=phys?(small?2*gx:gx):(small&&st===1?2:st),sy=phys?(small?2*gy:gy):sx;
+  for(let x=Math.ceil(xr[0]/sx-1e-9)*sx;x<=xr[1]+1e-9;x+=sx)if(Math.abs(x-ax)>1e-9&&x>xr[0]&&x<xr[1]&&yr[0]<=ay&&yr[1]>=ay)lab(fmt(x),X(x),Math.min(H-3,Y(ay)+14),{'text-anchor':'middle'});
+  for(let y=Math.ceil(yr[0]/sy-1e-9)*sy;y<=yr[1]+1e-9;y+=sy)if(Math.abs(y-ay)>1e-9&&y>yr[0]&&y<yr[1]&&xr[0]<=ax&&xr[1]>=ax)lab(fmt(y),X(ax)-5,Y(y)+4,{'text-anchor':'end'});
+  if(el.dataset.xl&&yr[0]<=ay&&yr[1]>=ay){const t=mk('text',{x:W-4,y:Y(ay)-7,'text-anchor':'end','font-size':13,fill:'var(--ink)','font-family':'Lexend,sans-serif','font-weight':600,'paint-order':'stroke',stroke:'var(--card)','stroke-width':4},svg);t.textContent=el.dataset.xl}
+  if(el.dataset.yl&&xr[0]<=ax&&xr[1]>=ax){const t=mk('text',{x:X(ax)+7,y:15,'font-size':13,fill:'var(--ink)','font-family':'Lexend,sans-serif','font-weight':600,'paint-order':'stroke',stroke:'var(--card)','stroke-width':4},svg);t.textContent=el.dataset.yl}
+  if(xr[0]<=ax&&xr[1]>=ax&&yr[0]<=ay&&yr[1]>=ay)lab(ax||ay?fmt(ay):'O',X(ax)-5,Y(ay)+14,{'text-anchor':'end'});
   fs.forEach(o=>{let p='',on=false,last=null;const n=700,sp=yr[1]-yr[0];
    for(let i=0;i<=n;i++){const x=xr[0]+(xr[1]-xr[0])*i/n;let y;try{y=o.f(x)}catch(e){y=NaN}
     const ok=isFinite(y)&&y>yr[0]-sp&&y<yr[1]+sp&&!(last!==null&&Math.abs(y-last)>sp*.8);
     if(ok){p+=(on?'L':'M')+X(x).toFixed(1)+','+Y(y).toFixed(1);on=true;last=y}else{on=false;last=isFinite(y)?y:null}}
    mk('path',{d:p,fill:'none',stroke:o.c,'stroke-width':2.6,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
-   if(o.l){let bx=null;for(let i=n;i>=0;i--){const x=xr[0]+(xr[1]-xr[0])*i/n;let y;try{y=o.f(x)}catch(e){continue}if(isFinite(y)&&y<yr[1]-(sp*.06)&&y>yr[0]+(sp*.06)){bx=[x,y];break}}
+   if(o.l){let bx=null;if(o.lx!==null){try{bx=[o.lx,o.f(o.lx)]}catch(e){}}if(!bx)for(let i=n;i>=0;i--){const x=xr[0]+(xr[1]-xr[0])*i/n;let y;try{y=o.f(x)}catch(e){continue}if(isFinite(y)&&y<yr[1]-(sp*.06)&&y>yr[0]+(sp*.06)){bx=[x,y];break}}
     if(bx){const t=mk('text',{x:Math.min(X(bx[0])-4,W-4),y:Y(bx[1])-8,'text-anchor':'end','font-size':22,fill:o.c,'font-family':'Caveat,cursive','font-weight':700,'paint-order':'stroke',stroke:'var(--card)','stroke-width':4},svg);t.textContent=o.l}}});
   vs.forEach((v,i)=>{const[a,b,c,e,l,ci]=v;const k=+(ci||i%4)%4;mk('line',{x1:X(+a),y1:Y(+b),x2:X(+c),y2:Y(+e),stroke:COL[k],'stroke-width':2.8,'marker-end':`url(#ar${k}${el.dataset.k})`},svg);
-   if(l){const mx=(X(+a)+X(+c))/2,my=(Y(+b)+Y(+e))/2,dx=X(+c)-X(+a),dy=Y(+e)-Y(+b),L=Math.hypot(dx,dy)||1;const t=mk('text',{x:mx-dy/L*14,y:my+dx/L*14+6,'text-anchor':'middle','font-size':20,fill:COL[k],'font-family':'Caveat,cursive','font-weight':700,'paint-order':'stroke',stroke:'var(--card)','stroke-width':4},svg);t.textContent=l}});
-  ps.forEach(p=>{const[a,b,l]=p;mk('circle',{cx:X(+a),cy:Y(+b),r:4,fill:'var(--ink)'},svg);if(l){const t=mk('text',{x:X(+a)+7,y:Y(+b)-7,'font-size':15,'font-weight':600,fill:'var(--ink)','font-family':'Lexend,sans-serif','paint-order':'stroke',stroke:'var(--card)','stroke-width':4},svg);t.textContent=l}});
+   if(l){const mx=(X(+a)+X(+c))/2,my=(Y(+b)+Y(+e))/2,dx=X(+c)-X(+a),dy=Y(+e)-Y(+b),L=Math.hypot(dx,dy)||1;vtxt(svg,l,{x:mx-dy/L*14,y:my+dx/L*14+6,'text-anchor':'middle','font-size':20,fill:COL[k],'font-family':'Caveat,cursive','font-weight':700,'paint-order':'stroke',stroke:'var(--card)','stroke-width':4})}});
+  rows('d').forEach(p=>{const x=X(+p[0]),y=Y(+p[1]);mk('path',{d:`M${x-5},${y-5}L${x+5},${y+5}M${x-5},${y+5}L${x+5},${y-5}`,stroke:'var(--ink)','stroke-width':2},svg)});
+  ps.forEach(p=>{const[a,b,l,o]=p;mk('circle',{cx:X(+a),cy:Y(+b),r:4,fill:'var(--ink)'},svg);if(l){const at={x:X(+a)+7,y:Y(+b)-7,'font-size':15,'font-weight':600,fill:'var(--ink)','font-family':'Lexend,sans-serif','paint-order':'stroke',stroke:'var(--card)','stroke-width':4};if(o==='l'){at.x=X(+a)-7;at['text-anchor']='end'}if(o==='b'){at.x=X(+a);at.y=Y(+b)+20;at['text-anchor']='middle'}if(o==='t'){at.x=X(+a);at['text-anchor']='middle';at.y=Y(+b)-9}vtxt(svg,l,at)}});
  };
  const ro=new ResizeObserver(draw);ro.observe(el);draw();
 }
@@ -317,9 +358,36 @@ function tree(el){
    if(c[2])txt(c[2],x2+34,y+6,{'font-size':17,fill:'var(--mut)'})})});
  mk('circle',{cx:x0+4,cy:ry,r:4,fill:'var(--ink)'},svg);
 }
+function wl(l){let r=0,g=0,b=0;if(l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else r=1;
+ let f=l<420?.3+.7*(l-380)/40:l>700?.3+.7*(780-l)/80:1;f=Math.max(0,f);const c=v=>Math.round(255*Math.pow(v*f,.8));return`rgb(${c(r)},${c(g)},${c(b)})`}
+function spec(el){const t=el.dataset.t||'cont',L=(el.dataset.l||'').split(',').filter(Boolean).map(Number),lo=+(el.dataset.lo||380),W=520,H=92,l0=380,l1=780,X=l=>(l-l0)/(l1-l0)*W;
+ const svg=mk('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':el.dataset.alt||(t==='em'?'spectre de raies d’émission':t==='abs'?'spectre de raies d’absorption':'spectre continu')},el);
+ for(let l=l0;l<l1;l+=2)mk('rect',{x:X(l),y:4,width:W/200+.6,height:54,fill:t==='em'||l<lo?'#0b0b10':wl(l)},svg);
+ L.forEach(l=>mk('rect',{x:X(l)-2,y:4,width:4,height:54,fill:t==='em'?wl(l):'#0b0b10'},svg));
+ for(let l=400;l<=750;l+=50){mk('line',{x1:X(l),x2:X(l),y1:58,y2:65,stroke:'var(--ink)'},svg);const e=mk('text',{x:X(l),y:82,'text-anchor':'middle','font-size':15,fill:'var(--ink)','font-family':'Lexend'},svg);e.textContent=l}
+ const e=mk('text',{x:W-2,y:H-1,'text-anchor':'end','font-size':12,fill:'var(--mut)','font-family':'Lexend'},svg);e.textContent='λ (nm)'}
+function lens(el){
+ const f=+el.dataset.f,oa=+el.dataset.oa,ab=+el.dataset.ab,xr=(el.dataset.x||'-10,10').split(',').map(Number),yr=(el.dataset.y||'-4,4').split(',').map(Number);
+ const showImg=el.dataset.img!=='0',showRays=el.dataset.rays!=='0',W=520,H=Math.round(W*(yr[1]-yr[0])/(xr[1]-xr[0]));
+ const X=x=>(x-xr[0])/(xr[1]-xr[0])*W,Y=y=>H-(y-yr[0])/(yr[1]-yr[0])*H;
+ const svg=mk('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'construction de l’image par une lentille convergente'},el);
+ const d=mk('defs',{},svg);[['lb','var(--blue)'],['lr','var(--red)'],['la','var(--amber)']].forEach(([id,c])=>{const m=mk('marker',{id:id+gk,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},d);mk('path',{d:'M0,0 L10,5 L0,10 z',fill:c},m)});
+ for(let x=Math.ceil(xr[0]);x<=xr[1];x++)mk('line',{x1:X(x),x2:X(x),y1:0,y2:H,stroke:'var(--grid)'},svg);
+ for(let y=Math.ceil(yr[0]);y<=yr[1];y++)mk('line',{y1:Y(y),y2:Y(y),x1:0,x2:W,stroke:'var(--grid)'},svg);
+ mk('line',{x1:0,x2:W,y1:Y(0),y2:Y(0),stroke:'var(--ink)','stroke-width':1.4,'stroke-dasharray':'8 4'},svg);
+ const top=yr[1]-.35,bot=yr[0]+.35;mk('line',{x1:X(0),x2:X(0),y1:Y(top),y2:Y(bot),stroke:'var(--ink)','stroke-width':2.4},svg);
+ mk('path',{d:`M${X(0)-9},${Y(top)+11}L${X(0)},${Y(top)}L${X(0)+9},${Y(top)+11}M${X(0)-9},${Y(bot)-11}L${X(0)},${Y(bot)}L${X(0)+9},${Y(bot)-11}`,fill:'none',stroke:'var(--ink)','stroke-width':2.4},svg);
+ const lab=(t,x,y,a)=>{const e=mk('text',Object.assign({x,y,'font-size':21,'font-weight':600,fill:'var(--ink)','font-family':'Lexend','text-anchor':'middle','paint-order':'stroke',stroke:'var(--card)','stroke-width':4},a||{}),svg);e.textContent=t};
+ [[-f,'F'],[f,'F′'],[0,'O']].forEach(([x,t])=>{mk('line',{x1:X(x),x2:X(x),y1:Y(0)-6,y2:Y(0)+6,stroke:'var(--ink)','stroke-width':2},svg);lab(t,X(x)+(t==='O'?-12:0),Y(0)+24)});
+ const oa2=1/(1/f+1/oa),ab2=ab*oa2/oa,ray=(pts)=>mk('polyline',{points:pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' '),fill:'none',stroke:'var(--amber)','stroke-width':2},svg);
+ if(showRays){const xe=xr[1];ray([[oa,ab],[0,ab],[xe,ab+(xe)*(-ab/f)]]);ray([[oa,ab],[xe,ab/oa*xe]]);const y3=ab*f/(oa+f);ray([[oa,ab],[0,y3],[xe,y3]])}
+ mk('line',{x1:X(oa),y1:Y(0),x2:X(oa),y2:Y(ab),stroke:'var(--blue)','stroke-width':3,'marker-end':`url(#lb${gk})`},svg);lab('A',X(oa),Y(0)+(ab>0?24:-10));lab('B',X(oa)-14,Y(ab)+(ab>0?4:14));
+ if(showImg&&isFinite(oa2)&&oa2>0){mk('line',{x1:X(oa2),y1:Y(0),x2:X(oa2),y2:Y(ab2),stroke:'var(--red)','stroke-width':3,'marker-end':`url(#lr${gk})`},svg);lab('A′',X(oa2),Y(0)+(ab2>0?24:-10));lab('B′',X(oa2)+16,Y(ab2)+(ab2>0?4:16))}
+ gk++}
 let gk=0;
 function enhance(el){
- $$('.g',el).forEach(e=>{e.dataset.k=gk++;graph(e)});$$('.nl',el).forEach(numline);$$('.bx',el).forEach(boxes);$$('.ptree',el).forEach(tree);
+ $$('.g',el).forEach(e=>{e.dataset.k=gk++;graph(e)});$$('.nl',el).forEach(numline);$$('.bx',el).forEach(boxes);$$('.ptree',el).forEach(tree);$$('.spec',el).forEach(spec);$$('.lens',el).forEach(lens);
+ $$('table.stack',el).forEach(t=>{const hd=[...t.rows[0].cells].map(c=>c.textContent.trim());[...t.rows].slice(1).forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hd[i]||''))});
  $$('table',el).forEach(t=>{if(!t.parentElement.classList.contains('tscroll')){const w=document.createElement('div');w.className='tscroll';t.replaceWith(w);w.appendChild(t)}});
  tex(el);
 }
@@ -336,30 +404,47 @@ const same=(u,a,tol)=>isFinite(u)&&Math.abs(u-val(a))<=(tol||1e-9)+1e-9*Math.abs
 /* ---------- vues ---------- */
 let timerI=null,timerEnd=0;
 function chStats(c){const n=c.exos.length;let ok=0;c.exos.forEach((e,i)=>{if(S.ex[c.id+':'+i]==='ok')ok++});const b=S.bi[c.id]||[];return{n,ok,best:b.length?Math.max(...b.map(x=>x.s)):null,nb:b.length}}
-function topPill(){let ok=0,n=0;CH.forEach(c=>{const s=chStats(c);ok+=s.ok;n+=s.n});$('#tp').textContent=`${ok}/${n} exercices réussis`}
+function topPill(){let ok=0,n=0;chOf(SUB).forEach(c=>{const s=chStats(c);ok+=s.ok;n+=s.n});$('#tp').textContent=`${ok}/${n} exercices réussis`}
 
-function home(){
- document.title='Maths Seconde — révisions';
- let ok=0,n=0,nb=0;CH.forEach(c=>{const s=chStats(c);ok+=s.ok;n+=s.n;nb+=s.nb?1:0});
- const lastA=S.au.length?S.au[S.au.length-1]:null;
- app.innerHTML=`
+const HOME={
+maths:{doc:'Maths Seconde — révisions',h1:'Réviser les maths de Seconde, pas à pas',lead:'Tout le programme 2026-2027 : des fiches claires, des méthodes expliquées, des exercices corrigés du plus simple au plus difficile, et un devoir bilan par chapitre, comme en classe.',autoHref:'#automatismes',autoLabel:'Automatismes du jour · 10 questions',fig:()=>heroSVG(),
+ how:['<b>Tous les jours, 10 minutes d’automatismes</b>, sans calculatrice : c’est ce qui fait gagner le plus de points (et l’épreuve anticipée de maths en Première commence par ça).','Avant un contrôle : lire la <b>fiche</b>, puis refaire les <b>méthodes</b> sur une feuille sans regarder la solution.','Faire les <b>exercices</b> dans l’ordre ★ → ★★★. Se tromper fait partie du travail : lire la correction, puis refaire l’exercice le lendemain.','Finir par le <b>devoir bilan</b> en conditions réelles (chrono, feuille, pas de fiche), puis se corriger honnêtement avec le barème.'],
+ foot:'Contenus conformes au programme de mathématiques de Seconde générale et technologique (arrêté du 26 février 2026, BO n°14 du 2 avril 2026), avec les notions de transition demandées pour 2026-2027 (vecteurs, arithmétique). Ta progression est enregistrée sur cet appareil uniquement.'},
+pc:{doc:'Physique-chimie Seconde — révisions',h1:'Réviser la physique-chimie de Seconde, pas à pas',lead:'Tout le programme : des fiches claires avec des schémas, des méthodes expliquées, des exercices corrigés du plus simple au plus difficile, et un devoir bilan par chapitre, comme en classe.',autoHref:'#entrainement-pc',autoLabel:'Automatismes de physique-chimie · 10 questions',fig:()=>heroPC(),
+ how:['<b>Tous les jours, 10 minutes d’automatismes</b> : conversions, puissances de 10, formules, atomes et ions. Ce sont des points faciles à ne jamais perdre.','<b>Toujours la même rédaction</b> : la formule littérale d’abord, puis le calcul avec les valeurs, puis le résultat avec son <b>unité</b> et un nombre de chiffres significatifs raisonnable. Les profs notent chaque étape.','Avant un contrôle : lire la <b>fiche</b>, puis refaire les <b>méthodes</b> sur une feuille sans regarder la solution.','Faire les <b>exercices</b> dans l’ordre ★ → ★★★, puis le <b>devoir bilan</b> en conditions réelles (chrono, calculatrice si elle est autorisée, sans la fiche).'],
+ foot:'Contenus conformes au programme de physique-chimie de Seconde générale et technologique (arrêté du 17 janvier 2019, BO spécial n°1 du 22 janvier 2019), toujours en vigueur en 2026-2027. Ta progression est enregistrée sur cet appareil uniquement.'}};
+function home(sub){
+ setSub(sub);const HS=HOME[sub],cs=chOf(sub);document.title=HS.doc;
+ let ok=0,n=0,nb=0;cs.forEach(c=>{const s=chStats(c);ok+=s.ok;n+=s.n;nb+=s.nb?1:0});
+ const au=S.au.filter(x=>(x.sub||'maths')===sub),lastA=au.length?au[au.length-1]:null;
+ app.innerHTML=`<nav class="subj" aria-label="Matière">${Object.values(SUBJ).map(x=>`<a href="#${x.hash}" ${x.id===sub?'aria-current="page"':''}>${x.name}</a>`).join('')}</nav>
  <section class="hero"><div class="hgrid">
-  <div><h1>Réviser les maths de Seconde, pas à pas</h1>
-  <p>Tout le programme 2026-2027 : des fiches claires, des méthodes expliquées, des exercices corrigés du plus simple au plus difficile, et un devoir bilan par chapitre, comme en classe.</p>
-  <div class="daily"><a class="btn pri" href="#automatismes">Automatismes du jour · 10 questions</a>${lastA?`<span class="pill">Dernière série : ${lastA.s}/${lastA.n}</span>`:''}</div>
-  <div class="stats"><span><b>${ok}</b>exercices réussis sur ${n}</span><span><b>${nb}</b>devoirs bilans faits sur ${CH.length}</span></div></div>
-  <div class="hero-fig">${heroSVG()}</div></div></section>
- ${PARTS.map(p=>{const cs=CH.filter(c=>c.part===p.id);return`<section class="part" style="--pc:${p.color}"><h2>${p.title}</h2><div class="chs">${cs.map(c=>{const s=chStats(c);const num=CH.indexOf(c)+1;
-   return`<a class="chc" href="#c-${c.id}" style="--pc:${p.color}"><span class="n">${num}</span>${c.transition?` <span class="tag tr" title="Notion de transition 2026-2027">transition</span>`:''}<h3>${c.title}</h3><p>${c.sub}</p>
+  <div><h1>${HS.h1}</h1>
+  <p>${HS.lead}</p>
+  <div class="daily"><a class="btn pri" href="${HS.autoHref}">${HS.autoLabel}</a>${lastA?`<span class="pill">Dernière série : ${lastA.s}/${lastA.n}</span>`:''}</div>
+  <div class="stats"><span><b>${ok}</b>exercices réussis sur ${n}</span><span><b>${nb}</b>devoirs bilans faits sur ${cs.length}</span></div></div>
+  <div class="hero-fig">${HS.fig()}</div></div></section>
+ ${PARTS.filter(p=>p.subject===sub).map(p=>{const pcs=cs.filter(c=>c.part===p.id);return`<section class="part" style="--pc:${p.color}"><h2>${p.title}</h2><div class="chs">${pcs.map(c=>{const s=chStats(c);const num=cs.indexOf(c)+1;
+   return`<a class="chc" href="#c-${c.id}" style="--pc:${p.color}"><span class="n">${num}</span>${c.transition&&sub==='maths'?` <span class="tag tr" title="Notion de transition 2026-2027">transition</span>`:''}<h3>${c.title}</h3><p>${c.sub}</p>
    <div class="bar"><i style="width:${s.n?Math.round(100*s.ok/s.n):0}%"></i></div><div class="meta"><span>${s.ok}/${s.n} exercices</span><span>${s.best!=null?'Bilan : '+fmt(s.best,1)+'/20':'Bilan à faire'}</span></div></a>`}).join('')}</div></section>`}).join('')}
- <div class="how"><h3>Comment bien réviser avec ce site</h3><ol>
- <li><b>Tous les jours, 10 minutes d’automatismes</b>, sans calculatrice : c’est ce qui fait gagner le plus de points (et l’épreuve anticipée de maths en Première commence par ça).</li>
- <li>Avant un contrôle : lire la <b>fiche</b>, puis refaire les <b>méthodes</b> sur une feuille sans regarder la solution.</li>
- <li>Faire les <b>exercices</b> dans l’ordre ★ → ★★★. Se tromper fait partie du travail : lire la correction, puis refaire l’exercice le lendemain.</li>
- <li>Finir par le <b>devoir bilan</b> en conditions réelles (chrono, feuille, pas de fiche), puis se corriger honnêtement avec le barème.</li></ol>
- <p class="soon">Physique-chimie : à venir dans le même format.</p></div>
- <footer>Contenus conformes au programme de mathématiques de Seconde générale et technologique (arrêté du 26 février 2026, BO n°14 du 2 avril 2026), avec les notions de transition demandées pour 2026-2027 (vecteurs, arithmétique). Ta progression est enregistrée sur cet appareil uniquement.</footer>`;
+ <div class="how"><h3>Comment bien réviser avec ce site</h3><ol>${HS.how.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+ <footer>${HS.foot}</footer>`;
  enhance(app);topPill();
+}
+function heroPC(){
+ const rays=['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#3949ab','#8e24aa'];let r='';
+ rays.forEach((c,i)=>{r+=`<line x1="331" y1="${168+i*3}" x2="452" y2="${150+i*19}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`});
+ let w='';for(let i=0;i<=120;i++){const x=24+i*1.55,y=78-26*Math.sin(i/120*6*Math.PI)*Math.exp(-i/160);w+=(i?'L':'M')+x.toFixed(1)+','+y.toFixed(1)}
+ return`<svg viewBox="0 0 460 300" role="img" aria-label="Une onde sonore, un atome et un prisme qui décompose la lumière blanche en spectre">
+ <rect width="460" height="300" fill="var(--card)"/>
+ <path d="${w}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"/>
+ <g transform="translate(372,78)"><ellipse rx="54" ry="18" fill="none" stroke="var(--teal)" stroke-width="2"/><ellipse rx="54" ry="18" fill="none" stroke="var(--teal)" stroke-width="2" transform="rotate(60)"/><ellipse rx="54" ry="18" fill="none" stroke="var(--teal)" stroke-width="2" transform="rotate(-60)"/><circle r="8" fill="var(--red)"/><circle cx="54" cy="0" r="4.5" fill="var(--teal)"/><circle cx="-27" cy="-46.8" r="4.5" fill="var(--teal)"/><circle cx="-27" cy="46.8" r="4.5" fill="var(--teal)"/></g>
+ <line x1="30" y1="214" x2="282" y2="172" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+ <polygon points="250,250 305,128 360,250" fill="var(--soft)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>
+ <line x1="282" y1="172" x2="331" y2="177" stroke="var(--mut)" stroke-width="3"/>${r}
+ <g font-family="Caveat,cursive" font-weight="700" font-size="26" paint-order="stroke" stroke="var(--card)" stroke-width="5">
+ <text x="30" y="132" fill="var(--blue)">le son</text><text x="312" y="88" fill="var(--teal)" text-anchor="end">l’atome</text>
+ <text x="26" y="246" fill="var(--ink)">lumière blanche</text><text x="452" y="292" fill="var(--red)" text-anchor="end">spectre</text></g></svg>`;
 }
 function heroSVG(){
  const W=460,H=300,ox=230,oy=190,u=40,X=x=>ox+x*u,Y=y=>oy-y*u;let g='';
@@ -382,15 +467,15 @@ function heroSVG(){
 
 const TABS=[['fiche','Fiche'],['methodes','Méthodes'],['exercices','Exercices'],['bilan','Devoir bilan']];
 function chapter(c,tab){
- const p=partOf(c),i=CH.indexOf(c),s=chStats(c);document.title=c.title+' — Maths 2de';
+ const p=partOf(c),sub=p.subject,cs=chOf(sub),i=cs.indexOf(c),s=chStats(c);setSub(sub);document.title=c.title+' — '+SUBJ[sub].name+' 2de';
  app.style.setProperty('--pc',p.color);
- app.innerHTML=`<a class="crumb" href="#accueil">← Tous les chapitres</a>
- <div class="chead" style="--pc:${p.color}"><div class="k">Chapitre ${i+1} · ${p.title}</div><h1 style="font-size:clamp(26px,5vw,38px);margin:.1em 0 0">${c.title}</h1></div>
- ${c.transition?`<p class="box retenir" style="font-size:14.5px"><b>Notion de transition</b>${c.transition}</p>`:''}
+ app.innerHTML=`<a class="crumb" href="#${SUBJ[sub].hash}">← ${SUBJ[sub].name} : tous les chapitres</a>
+ <div class="chead" style="--pc:${p.color}"><div class="k">${SUBJ[sub].name} · chapitre ${i+1} · ${p.title}</div><h1 style="font-size:clamp(26px,5vw,38px);margin:.1em 0 0">${c.title}</h1></div>
+ ${c.transition?`<p class="box retenir" style="font-size:14.5px"><b>${sub==='maths'?'Notion de transition':'À savoir'}</b>${c.transition}</p>`:''}
  <details class="obj"><summary>Ce que tu dois savoir faire (${c.objectifs.length} points)</summary><ul>${c.objectifs.map(o=>`<li>${o}</li>`).join('')}</ul></details>
  <nav class="tabs" aria-label="Parties du chapitre">${TABS.map(([k,l])=>`<a href="#c-${c.id}-${k}" ${k===tab?'aria-current="page"':''}>${l}${k==='exercices'?` · ${s.ok}/${s.n}`:''}${k==='bilan'&&s.best!=null?` · ${fmt(s.best,1)}/20`:''}</a>`).join('')}</nav>
  <div class="panel" id="panel"></div>
- <div class="nav2">${i>0?`<a class="btn" href="#c-${CH[i-1].id}">← ${CH[i-1].title}</a>`:'<span></span>'}${i<CH.length-1?`<a class="btn" href="#c-${CH[i+1].id}">${CH[i+1].title} →</a>`:''}</div>`;
+ <div class="nav2">${i>0?`<a class="btn" href="#c-${cs[i-1].id}">← ${cs[i-1].title}</a>`:'<span></span>'}${i<cs.length-1?`<a class="btn" href="#c-${cs[i+1].id}">${cs[i+1].title} →</a>`:''}</div>`;
  const P=$('#panel');
  if(tab==='fiche')P.innerHTML=`<div class="paper" style="--pc:${p.color}">${c.fiche}</div>${c.pieges&&c.pieges.length?`<div class="paper" style="--pc:${p.color}"><h3>Les pièges classiques</h3>${c.pieges.map(x=>`<div class="box piege"><b>Attention !</b>${x}</div>`).join('')}</div>`:''}
   <div class="ask paper"><h3 style="color:var(--pc)">Une question sur ce chapitre ?</h3><p style="margin:.2em 0 .6em;color:var(--mut);font-size:14.5px">Écris ta question avec tes mots, Claude te répond comme un prof.</p><textarea id="askq" placeholder="Ex. : je ne comprends pas pourquoi on change le sens de l’inégalité…"></textarea><div class="acts"><button class="pri" data-act="askch">Poser ma question</button></div><div class="aiout" id="askout"></div></div>`;
@@ -452,6 +537,15 @@ function shuffleQ(right,wrongs){const o=[right,...wrongs].sort(()=>Math.random()
 const VP=(a,b)=>`\\begin{pmatrix}${fmt(a)}\\\\${fmt(b)}\\end{pmatrix}`,PP=(a,b)=>`(${fmt(a)}\\,;${fmt(b)})`;
 function pairQ(a,b,fm){const k=x=>x[0]+'|'+x[1],seen=new Set([k([a,b])]),c=[];for(const x of [[b,a],[-a,b],[a,-b],[-a,-b],[a+1,b],[a,b-1],[a-1,b+1]]){if(!seen.has(k(x))){seen.add(k(x));c.push(x)}if(c.length===3)break}
  return shuffleQ(`$${fm(a,b)}$`,c.map(x=>`$${fm(x[0],x[1])}$`))}
+const CHEM=str=>str.split(' ').map(t=>{if(t==='->')return'\\longrightarrow';if(t==='+')return'+';
+ const m=t.match(/^(\{x\}|\d*)(.*)$/);let co=m[1],f=m[2],ch='';const cm=f.match(/\^(\d*[+-])$/)||f.match(/[A-Za-z0-9]([+-])$/);
+ if(cm){ch=cm[1];f=f.slice(0,f.length-(cm[0].startsWith('^')?cm[0].length:1))}
+ f=f.replace(/([A-Za-z)])(\d+)/g,'$1_{$2}');return(co==='{x}'?'\\,\\square\\,':co?co+'\\,':'')+'\\mathrm{'+f+'}'+(ch?'^{'+ch+'}':'')}).join(' ');
+const NUC=(A,Z,X)=>`{}^{${A}}_{${Z}}\\mathrm{${X}}`;
+const ELEM=['H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar'];
+const CONF=z=>{const sh=[['1s',2],['2s',2],['2p',6],['3s',2],['3p',6]];let r=[],n=z;for(const[k,c] of sh){if(n<=0)break;const e=Math.min(n,c);r.push(`${k}^{${e}}`);n-=e}return r.join('\\,')};
+const VAL=z=>z<=2?z:z<=10?z-2:z-10;
+const SCI=x=>{if(x===0)return'0';const e=Math.floor(Math.log10(Math.abs(x))+1e-12),m=x/Math.pow(10,e);return`${fmt(+m.toPrecision(4))}\\times10^{${e}}`};
 const GEN={
 calc:[
 ()=>{const a=ri(2,12),b=ri(2,9),c=ri(2,9),op=pick(['+','-']);const v=op==='+'?a+b*c:a-b*c;return{q:`Calcule $${a} ${op} ${b} \\times ${c}$`,a:v,sol:`La multiplication est prioritaire : $${b}\\times${c}=${b*c}$, puis $${a} ${op} ${b*c} = ${v}$.`}},
@@ -530,6 +624,66 @@ vec:[
 ()=>{const t=pick([[3,4,5],[6,8,10],[5,12,13],[8,6,10]]);const s1=pick([1,-1]),s2=pick([1,-1]);return{q:`Norme du vecteur $\\vec u${VP(s1*t[0],s2*t[1])}$ ?`,a:t[2],sol:`$\\|\\vec u\\|=\\sqrt{${t[0]**2}+${t[1]**2}}=\\sqrt{${t[2]**2}}=${t[2]}$.`}},
 ()=>{const L=[...'ABCDEFGHKMNPRS'].sort(()=>Math.random()-.5).slice(0,4),[P,Q,R,T]=L,V=(p,q)=>`\\overrightarrow{${p}${q}}`;return Object.assign({q:`$${P}${Q}${R}${T}$ est un parallélogramme. Quel vecteur est égal à $${V(P,Q)}$ ?`,sol:`On fait le tour $${P}\\to${Q}\\to${R}\\to${T}$ : le côté opposé à $[${P}${Q}]$ est $[${T}${R}]$, parcouru dans le même sens : $${V(P,Q)}=${V(T,R)}$.`},shuffleQ(`$${V(T,R)}$`,[`$${V(R,T)}$`,`$${V(Q,R)}$`,`$${V(P,T)}$`]))}
 ],
+pcconv:[
+()=>{const v=pick([5,20,25,50,75,100,150,200,250,500,750]);return{q:`Convertis $${v}$ mL en L.`,a:v/1000,sol:`$1$ L $=1\\,000$ mL : on divise par $1\\,000$. $${v}$ mL $=${fmt(v/1000)}$ L.`}},
+()=>{const v=pick([0.1,0.25,0.5,1.5,2,0.05,0.2]);return{q:`Convertis $${fmt(v)}$ L en mL.`,a:v*1000,sol:`On multiplie par $1\\,000$ : $${fmt(v)}$ L $=${fmt(v*1000)}$ mL.`}},
+()=>pick([()=>{const v=pick([250,500,1500,75,20,2500]);return{q:`Convertis $${v}$ g en kg.`,a:v/1000,sol:`$1$ kg $=1\\,000$ g : $${v}$ g $=${fmt(v/1000)}$ kg.`}},()=>{const v=pick([500,250,20,5,1500]);return{q:`Convertis $${v}$ mg en g.`,a:v/1000,sol:`$1$ g $=1\\,000$ mg : $${v}$ mg $=${fmt(v/1000)}$ g.`}}])(),
+()=>{const v=pick([500,250,1000,50,2000]);return{q:`Convertis $${v}$ cm³ en L.`,a:v/1000,sol:`$1$ cm³ $=1$ mL et $1$ L $=1\\,000$ mL : $${v}$ cm³ $=${fmt(v/1000)}$ L.`}},
+()=>{const t=pick([['nm','m',-9,'nano'],['µm','m',-6,'micro'],['mm','m',-3,'milli'],['km','m',3,'kilo'],['ms','s',-3,'milli'],['µs','s',-6,'micro'],['kHz','Hz',3,'kilo'],['MHz','Hz',6,'méga'],['GHz','Hz',9,'giga'],['kJ','J',3,'kilo']]);return{q:`$1$ ${t[0]} $=10^n$ ${t[1]}. Donne $n$.`,a:t[2],sol:`Le préfixe ${t[3]} vaut $10^{${t[2]}}$.`}},
+()=>{const v=pick([36,72,90,108,54]);return{q:`Convertis $${v}$ km/h en m/s.`,a:v/3.6,sol:`On divise par $3{,}6$ : $${fmt(v/3.6)}$ m/s.`}},
+()=>{const t=pick([[1,'h',3600],[0.5,'h',1800],[2,'min',120],[1.5,'min',90],[0.25,'h',900]]);return{q:`Convertis $${fmt(t[0])}$ ${t[1]} en secondes.`,a:t[2],sol:t[1]==='h'?`$1$ h $=3\\,600$ s, donc $${fmt(t[0])}\\times3\\,600=${t[2]}$ s.`:`$1$ min $=60$ s, donc $${fmt(t[0])}\\times60=${t[2]}$ s.`}},
+()=>{const t=pick([[0.00052,5.2,-4],[340,3.4,2],[300000000,3,8],[6500,6.5,3],[0.012,1.2,-2],[0.0000015,1.5,-6]]);return{q:`$${fmt(t[0],10)}=${fmt(t[1])}\\times10^n$. Donne $n$.`,a:t[2],sol:`Un seul chiffre non nul avant la virgule : la virgule se déplace de ${Math.abs(t[2])} rangs, donc $n=${t[2]}$.`}},
+()=>{const l=pick([[650,6.5,-7],[400,4,-7],[589,5.89,-7],[1200,1.2,-6]]);return{q:`$\\lambda=${l[0]}$ nm $=${fmt(l[1])}\\times10^n$ m. Donne $n$.`,a:l[2],sol:`$1$ nm $=10^{-9}$ m, donc $${l[0]}$ nm $=${l[0]}\\times10^{-9}$ m $=${fmt(l[1])}\\times10^{${l[2]}}$ m.`}}
+],
+pcform:[
+()=>{const t=pick([[27,10],[79,100],[50,50],[113,10],[18,20],[39,5]]);return{q:`Un échantillon de masse $m=${t[0]}$ g occupe un volume $V=${t[1]}$ mL. Calcule sa masse volumique $\\rho$ (en g/mL).`,a:t[0]/t[1],sol:`$\\rho=\\dfrac{m}{V}=\\dfrac{${t[0]}}{${t[1]}}=${fmt(t[0]/t[1])}$ g/mL.`}},
+()=>{const t=pick([[1.0,250,'d’eau'],[0.79,100,'d’éthanol'],[0.9,50,'d’huile'],[1.2,40,'de jus']]);return{q:`Quelle est la masse de $${t[1]}$ mL ${t[2]} ($\\rho=${fmt(t[0])}$ g/mL) ? (en g)`,a:+(t[0]*t[1]).toFixed(6),sol:`$m=\\rho\\times V=${fmt(t[0])}\\times${t[1]}=${fmt(t[0]*t[1])}$ g.`}},
+()=>{const t=pick([[5,0.25],[2,0.5],[10,0.2],[3,0.1],[1.5,0.05],[6,0.2]]);return{q:`On dissout $m=${fmt(t[0])}$ g de soluté pour obtenir $V=${fmt(t[1])}$ L de solution. Concentration en masse $C_m$ (en g/L) ?`,a:+(t[0]/t[1]).toFixed(6),sol:`$C_m=\\dfrac{m}{V}=\\dfrac{${fmt(t[0])}}{${fmt(t[1])}}=${fmt(t[0]/t[1])}$ g/L.`}},
+()=>{const t=pick([[12,0.5],[20,0.25],[5,0.1],[40,0.05],[9,0.2]]);return{q:`Quelle masse de soluté faut-il pour préparer $${fmt(t[1])}$ L de solution à $C_m=${t[0]}$ g/L ? (en g)`,a:+(t[0]*t[1]).toFixed(6),sol:`$m=C_m\\times V=${t[0]}\\times${fmt(t[1])}=${fmt(t[0]*t[1])}$ g.`}},
+()=>{const Cm=pick([50,100,20,40]),Vm=pick([5,10,20]),F=pick([2,4,5,10]),Vf=Vm*F,Cf=Cm/F;return{q:`On prélève $V_m=${Vm}$ mL d’une solution mère à $${Cm}$ g/L et on complète à $V_f=${Vf}$ mL avec de l’eau. Concentration de la solution fille (en g/L) ?`,a:Cf,sol:`La masse de soluté se conserve : $C_m\\times V_m=C_f\\times V_f$, donc $C_f=\\dfrac{${Cm}\\times${Vm}}{${Vf}}=${fmt(Cf)}$ g/L (dilution par ${F}).`}},
+()=>{const t=pick([[150,30],[100,12.5],[400,50],[42,6],[1000,125]]);return{q:`Un coureur parcourt $${t[0]}$ m en $${fmt(t[1])}$ s. Vitesse moyenne (en m/s) ?`,a:t[0]/t[1],sol:`$v=\\dfrac{d}{\\Delta t}=\\dfrac{${t[0]}}{${fmt(t[1])}}=${fmt(t[0]/t[1])}$ m/s.`}},
+()=>{const t=pick([0.2,0.5,1,2,0.4]);return{q:`On entend l’écho d’un cri $${fmt(t)}$ s après l’avoir poussé. Le son se propage à $340$ m/s. À quelle distance est la paroi (en m) ?`,a:170*t,sol:`Le son fait l’aller-retour : $2d=v\\times t=340\\times${fmt(t)}=${fmt(340*t)}$ m, donc $d=${fmt(170*t)}$ m.`}},
+()=>{const m=pick([2,5,0.5,60,1.5,10]);return{q:`Poids d’un objet de masse $${fmt(m)}$ kg sur Terre ($g=9{,}8$ N/kg) ? (en N)`,a:+(m*9.8).toFixed(6),tol:0.05,sol:`$P=m\\times g=${fmt(m)}\\times9{,}8=${fmt(m*9.8)}$ N.`}},
+()=>pick([()=>{const t=pick([[100,0.05],[220,0.01],[47,0.2],[10,0.3],[150,0.04]]);return{q:`Un conducteur ohmique $R=${t[0]}$ Ω est traversé par $I=${fmt(t[1])}$ A. Tension à ses bornes (en V) ?`,a:+(t[0]*t[1]).toFixed(6),sol:`Loi d’Ohm : $U=R\\times I=${t[0]}\\times${fmt(t[1])}=${fmt(t[0]*t[1])}$ V.`}},()=>{const t=pick([[12,240],[6,100],[4.5,150],[9,300]]);return{q:`Tension $U=${fmt(t[0])}$ V aux bornes d’une résistance $R=${t[1]}$ Ω. Intensité (en A) ?`,a:+(t[0]/t[1]).toFixed(6),sol:`$I=\\dfrac{U}{R}=\\dfrac{${fmt(t[0])}}{${t[1]}}=${fmt(t[0]/t[1])}$ A.`}}])(),
+()=>pick([()=>{const T=pick([2,4,5,10,20,0.5]);return{q:`Un signal a une période $T=${fmt(T)}$ ms. Sa fréquence (en Hz) ?`,a:1000/T,sol:`$f=\\dfrac1T=\\dfrac{1}{${fmt(T)}\\times10^{-3}}=${fmt(1000/T)}$ Hz. Attention à convertir $T$ en secondes.`}},()=>{const f=pick([50,100,200,500,1000]);return{q:`Un son a une fréquence $f=${f}$ Hz. Sa période (en ms) ?`,a:1000/f,sol:`$T=\\dfrac1f=\\dfrac{1}{${f}}=${fmt(1/f)}$ s $=${fmt(1000/f)}$ ms.`}}])(),
+()=>{const m=pick([0.2,0.5,1,2]),v=Math.random()<.5;return v?{q:`Énergie à fournir pour faire fondre $${fmt(m)}$ kg de glace à 0 °C ? ($L_{fus}=334$ kJ/kg, réponse en kJ)`,a:+(m*334).toFixed(6),sol:`$Q=m\\times L_{fus}=${fmt(m)}\\times334=${fmt(m*334)}$ kJ. Elle est reçue par la glace : la fusion est endothermique.`}:{q:`Énergie à fournir pour vaporiser $${fmt(m)}$ kg d’eau à 100 °C ? ($L_{vap}=2\\,260$ kJ/kg, réponse en kJ)`,a:+(m*2260).toFixed(6),sol:`$Q=m\\times L_{vap}=${fmt(m)}\\times2\\,260=${fmt(m*2260)}$ kJ.`}},
+()=>{const k=pick([0.5,2,3,0.1]),N=k*6.02e23;return{q:`Un échantillon contient $N=${SCI(N)}$ molécules. Quantité de matière $n$ (en mol) ? ($N_A=6{,}02\\times10^{23}$ mol$^{-1}$)`,a:k,sol:`$n=\\dfrac{N}{N_A}=\\dfrac{${SCI(N)}}{6{,}02\\times10^{23}}=${fmt(k)}$ mol.`}}
+],
+pcatom:[
+()=>{const t=pick([['H',1,1],['He',4,2],['Li',7,3],['C',12,6],['N',14,7],['O',16,8],['F',19,9],['Na',23,11],['Mg',24,12],['Al',27,13],['P',31,15],['S',32,16],['Cl',35,17],['K',39,19],['Ca',40,20],['Fe',56,26],['Cu',63,29],['U',235,92]]),w=pick(['protons','neutrons','électrons','nucléons']);
+ const a=w==='protons'||w==='électrons'?t[2]:w==='neutrons'?t[1]-t[2]:t[1];return{q:`Combien l’atome $${NUC(t[1],t[2],t[0])}$ contient-il de ${w} ?`,a,sol:`$A=${t[1]}$ (nucléons) et $Z=${t[2]}$ (protons). ${w==='neutrons'?`Neutrons : $A-Z=${t[1]}-${t[2]}=${t[1]-t[2]}$.`:w==='électrons'?`L’atome est neutre : autant d’électrons que de protons, soit ${t[2]}.`:w==='protons'?`Protons : $Z=${t[2]}$.`:`Nucléons : $A=${t[1]}$.`}`}},
+()=>{const t=pick([['Na','+',11],['K','+',19],['Ca','2+',20],['Mg','2+',12],['Cl','-',17],['F','-',9],['O','2-',8],['Al','3+',13]]);const q=(t[1].includes('-')?-1:1)*(parseInt(t[1])||1);return{q:`Combien d’électrons possède l’ion $\\mathrm{${t[0]}}^{${t[1]}}$ ? ($Z=${t[2]}$)`,a:t[2]-q,sol:`L’atome a ${t[2]} électrons. L’ion ${q>0?`a perdu ${q}`:`a gagné ${-q}`} électron${Math.abs(q)>1?'s':''} : ${t[2]-q} électrons.`}},
+()=>{const z=ri(3,18),zs=[z-1,z<18?z+1:z-2].filter((v,i,a)=>a.indexOf(v)===i);return Object.assign({q:`Configuration électronique de l’atome de ${ELEM[z-1]} ($Z=${z}$) ?`,sol:`On remplit dans l’ordre 1s (2), 2s (2), 2p (6), 3s (2), 3p (6) avec ${z} électrons : $${CONF(z)}$.`},shuffleQ(`$${CONF(z)}$`,zs.map(v=>`$${CONF(v)}$`)))},
+()=>{const z=ri(1,18);return{q:`Combien d’électrons de valence possède l’atome de ${ELEM[z-1]} ($Z=${z}$) ?`,a:VAL(z),sol:`Configuration : $${CONF(z)}$. Les électrons de valence sont ceux de la dernière couche (nombre $n$ le plus grand) : ${VAL(z)}.`}},
+()=>{const t=pick([['Na','Na+',11],['K','K+',19],['Mg','Mg^2+',12],['Ca','Ca^2+',20],['Cl','Cl-',17],['F','F-',9],['O','O^2-',8],['Li','Li+',3]]);const wr=[...new Set([t[1].replace('+','-').replace(/-$/,t[1].endsWith('-')?'+':'-'),t[0]+(t[1].includes('2')?'+':'^2+'),t[0]+(t[1].includes('2')?'-':'^2-')])].filter(x=>x!==t[1]).slice(0,3);
+ return Object.assign({q:`Quel ion monoatomique forme l’atome de ${t[0]} ($Z=${t[2]}$) pour être stable ?`,sol:`Configuration : $${CONF(t[2])}$. Il ${t[1].includes('-')?'gagne':'perd'} des électrons pour avoir la configuration du gaz noble le plus proche : $${CHEM(t[1])}$.`},shuffleQ(`$${CHEM(t[1])}$`,wr.map(x=>`$${CHEM(x)}$`)))},
+()=>{const t=pick([['Na+','Cl-','NaCl','Na','Cl'],['Ca^2+','Cl-','CaCl2','Ca','Cl'],['Mg^2+','F-','MgF2','Mg','F'],['K+','F-','KF','K','F'],['Mg^2+','O^2-','MgO','Mg','O'],['Na+','O^2-','Na2O','Na','O'],['Ca^2+','F-','CaF2','Ca','F']]);
+ const cands=[t[3]+t[4],t[3]+'2'+t[4],t[3]+t[4]+'2',t[3]+t[4]+'3'].filter(x=>x!==t[2]).slice(0,3);
+ return Object.assign({q:`Formule du composé ionique formé des ions $${CHEM(t[0])}$ et $${CHEM(t[1])}$ ?`,sol:`Le composé est électriquement neutre : il faut autant de charges $+$ que de charges $-$. Formule : $${CHEM(t[2])}$.`},shuffleQ(`$${CHEM(t[2])}$`,cands.map(x=>`$${CHEM(x)}$`)))}
+],
+pcequa:[
+()=>{const t=pick([['CH4 + {x}O2 -> CO2 + 2H2O',2],['2H2 + O2 -> {x}H2O',2],['{x}H2 + O2 -> 2H2O',2],['N2 + {x}H2 -> 2NH3',3],['N2 + 3H2 -> {x}NH3',2],['2Mg + O2 -> {x}MgO',2],['Zn + {x}H+ -> Zn^2+ + H2',2],['CaCO3 + {x}H+ -> Ca^2+ + CO2 + H2O',2],['C3H8 + {x}O2 -> 3CO2 + 4H2O',5],['C3H8 + 5O2 -> {x}CO2 + 4H2O',3],['2Al + {x}H+ -> 2Al^3+ + 3H2',6],['{x}Fe + 3O2 -> 2Fe2O3',4],['2C2H6 + {x}O2 -> 4CO2 + 6H2O',7]]);
+ return{q:`Quel coefficient faut-il à la place du carré pour ajuster l’équation ? $$${CHEM(t[0])}$$`,a:t[1],sol:`Il doit y avoir autant d’atomes de chaque élément (et autant de charges) de chaque côté : $${CHEM(t[0].replace('{x}',String(t[1])).replace(/(^|\s)1(?=[A-Z])/,'$1'))}$.`}},
+()=>{const t=pick([
+ {e:[[235,92,'U'],[1,0,'n']],p:[[141,56,'Ba'],[92,null,'Kr'],[1,0,'n',3]],a:36,w:'Z'},
+ {e:[[235,92,'U'],[1,0,'n']],p:[[141,56,'Ba'],[null,36,'Kr'],[1,0,'n',3]],a:92,w:'A'},
+ {e:[[226,88,'Ra']],p:[[null,86,'Rn'],[4,2,'He']],a:222,w:'A'},
+ {e:[[210,84,'Po']],p:[[206,null,'Pb'],[4,2,'He']],a:82,w:'Z'},
+ {e:[[14,6,'C']],p:[[14,null,'N'],[0,-1,'e']],a:7,w:'Z'},
+ {e:[[2,1,'H'],[3,1,'H']],p:[[null,2,'He'],[1,0,'n']],a:4,w:'A'}]);
+ const f=x=>(x[3]?x[3]+'\\,':'')+NUC(x[0]===null?'\\square':x[0],x[1]===null?'\\square':x[1],x[2]);
+ return{q:`Complète l’équation nucléaire : quelle valeur remplace le carré ? $$${t.e.map(f).join('+')}\\longrightarrow${t.p.map(f).join('+')}$$`,a:t.a,sol:`Une réaction nucléaire conserve le nombre de nucléons $A$ et le nombre de charge $Z$ : en écrivant l’égalité des ${t.w==='A'?'nombres de nucléons':'nombres de charge'} des deux côtés, on trouve ${t.a}.`}},
+()=>{const t=pick([['La glace fond au soleil.','physique'],['Le méthane brûle dans le dioxygène.','chimique'],['Un noyau d’uranium 235 se casse en deux noyaux plus légers.','nucléaire'],['Le sucre se dissout dans le thé.','physique'],['Le fer rouille à l’air humide.','chimique'],['Dans le Soleil, des noyaux d’hydrogène fusionnent.','nucléaire'],['L’eau bout dans la casserole.','physique'],['Le calcaire fait des bulles dans le vinaigre.','chimique']]);
+ return Object.assign({q:`Quelle est la nature de cette transformation ? « ${t[0]} »`,sol:t[1]==='physique'?'Transformation physique : les espèces chimiques restent les mêmes, seul leur état ou leur mélange change.':t[1]==='chimique'?'Transformation chimique : de nouvelles espèces chimiques se forment, mais les éléments chimiques (les noyaux) sont conservés.':'Transformation nucléaire : les noyaux eux-mêmes changent, donc les éléments chimiques ne sont pas conservés.'},shuffleQ(t[1],['physique','chimique','nucléaire'].filter(x=>x!==t[1])))}
+],
+pccs:[
+()=>{const t=pick([['0{,}0450',3],['12{,}0',3],['3{,}00\\times10^{8}',3],['0{,}5',1],['1{,}20',3],['0{,}007',1],['2{,}034',4],['6{,}02\\times10^{23}',3],['9{,}81',3],['100{,}0',4],['0{,}0203',3]]);return{q:`Combien de chiffres significatifs dans $${t[0]}$ ?`,a:t[1],sol:`On compte à partir du premier chiffre non nul, en gardant les zéros qui suivent : $${t[0]}$ en a ${t[1]}.`}},
+()=>{let x,n,r;do{x=+(Math.random()*90+0.05).toPrecision(5);if(Math.random()<.4)x=+(x/100).toPrecision(5);n=pick([2,3]);r=+x.toPrecision(n)}while(r>=100||String(x).replace(/[^0-9]/g,'').replace(/^0+/,'').length<=n);
+ const tr=+(Math.trunc(x/Math.pow(10,Math.floor(Math.log10(x))-n+1))*Math.pow(10,Math.floor(Math.log10(x))-n+1)).toPrecision(n),o=[r,+x.toPrecision(n+1),+x.toPrecision(Math.max(1,n-1)),tr].map(v=>fmt(v,6));const u=[...new Set(o)];
+ if(u.length<3)return GEN.pccs[1]();return Object.assign({q:`Écris $${fmt(x,6)}$ avec ${n} chiffres significatifs.`,sol:`On garde ${n} chiffres à partir du premier chiffre non nul, et on arrondit selon le chiffre suivant : $${fmt(r,6)}$.`},shuffleQ(`$${u[0]}$`,u.slice(1,4).map(v=>`$${v}$`)))},
+()=>{const t=pick([['$d=12{,}5$ m et $\\Delta t=2{,}0$ s. On calcule $v=\\dfrac{d}{\\Delta t}$.',2],['$m=25{,}0$ g et $V=20{,}0$ mL. On calcule $\\rho=\\dfrac{m}{V}$.',3],['$U=4{,}50$ V et $I=0{,}15$ A. On calcule $R=\\dfrac{U}{I}$.',2],['$m=1{,}234$ kg et $g=9{,}8$ N/kg. On calcule $P=m\\times g$.',2],['$m=2{,}50$ g et $V=0{,}100$ L. On calcule $C_m=\\dfrac{m}{V}$.',3]]);
+ return{q:`${t[0]} Avec combien de chiffres significatifs faut-il écrire le résultat ?`,a:t[1],sol:`Règle : le résultat a autant de chiffres significatifs que la donnée qui en a le moins. Ici : ${t[1]}.`}}
+],
 stat:[
 ()=>{let v=[0,0,0,0,0].map(()=>ri(4,18));const s=v.reduce((a,b)=>a+b,0);return{q:`Moyenne de : $${v.join('\\,;\\,')}$ ?`,a:s/5,sol:`Somme $=${s}$, effectif $=5$, moyenne $=\\dfrac{${s}}{5}=${fmt(s/5)}$.`}},
 ()=>{const n=pick([5,6,7]);let v=[...Array(n)].map(()=>ri(1,20));const w=[...v].sort((a,b)=>a-b);const m=n%2?w[(n-1)/2]:(w[n/2-1]+w[n/2])/2;return{q:`Médiane de : $${v.join('\\,;\\,')}$ ?`,a:m,sol:`On range dans l’ordre : $${w.join('\\,;\\,')}$. ${n%2?`Effectif impair : la médiane est la valeur du milieu, $${m}$.`:`Effectif pair : moyenne des deux valeurs centrales, $\\dfrac{${w[n/2-1]}+${w[n/2]}}{2}=${fmt(m)}$.`}`}},
@@ -539,17 +693,20 @@ stat:[
 ()=>{const v=[ri(8,12),ri(12,16)],n=[ri(1,4),ri(1,4)];const m=(v[0]*n[0]+v[1]*n[1])/(n[0]+n[1]);return{q:`Notes : $${v[0]}$ (coefficient $${n[0]}$) et $${v[1]}$ (coefficient $${n[1]}$). Moyenne ? (arrondie au centième)`,a:m,tol:0.006,sol:`$\\dfrac{${v[0]}\\times${n[0]}+${v[1]}\\times${n[1]}}{${n[0]}+${n[1]}}=\\dfrac{${v[0]*n[0]+v[1]*n[1]}}{${n[0]+n[1]}}\\approx${fmt(m,2)}$.`}},
 ()=>{const v=[...Array(6)].map(()=>ri(2,30));return{q:`Étendue de la série : $${v.join('\\,;\\,')}$ ?`,a:Math.max(...v)-Math.min(...v),sol:`Étendue $=$ max $-$ min $=${Math.max(...v)}-${Math.min(...v)}=${Math.max(...v)-Math.min(...v)}$.`}}
 ]};
-const THEMES=[['calc','Calcul'],['pct','Pourcentages'],['conv','Conversions'],['fonc','Fonctions'],['geo','Géométrie'],['vec','Vecteurs'],['stat','Stats & probas']];
-let A={sel:new Set(THEMES.map(t=>t[0])),qs:[],i:0,res:[],t0:0};
-const TRAIN={vecteurs:{themes:['vec'],title:'Entraînement illimité : vecteurs',k:'Vecteurs (1) et (2)',back:'#c-vecteurs-exercices',intro:'Des questions sur les vecteurs, différentes à chaque série : lire un vecteur sur un quadrillage, Chasles, parallélogramme, coordonnées, milieu, norme, déterminant, colinéarité. Choisis « Vecteurs » seul ou ajoute d’autres thèmes.'}};
+const THEMES=[['calc','Calcul','maths'],['pct','Pourcentages','maths'],['conv','Conversions','maths'],['fonc','Fonctions','maths'],['geo','Géométrie','maths'],['vec','Vecteurs','maths'],['stat','Stats & probas','maths'],['pcconv','Unités et puissances de 10','pc'],['pcform','Formules','pc'],['pcatom','Atomes et ions','pc'],['pcequa','Équations','pc'],['pccs','Chiffres significatifs','pc']];
+const themesOf=x=>THEMES.filter(t=>t[2]===x).map(t=>t[0]);
+let A={sel:new Set(themesOf('maths')),qs:[],i:0,res:[],t0:0,subject:'maths'};
+const TRAIN={pc:{subject:'pc',themes:['pcconv','pcform','pcatom','pcequa','pccs'],title:'Automatismes de physique-chimie',k:'Physique-chimie · tous les jours',back:'#physique',backLabel:'Physique-chimie : tous les chapitres',intro:'10 questions rapides sur les réflexes de physique-chimie : unités et puissances de 10, formules à appliquer, composition des atomes et des ions, équations à équilibrer, chiffres significatifs. Pour les formules, la calculatrice est permise, mais essaie d’abord de tête : les nombres sont choisis pour ça. Les questions changent à chaque série.'},vecteurs:{subject:'maths',backLabel:'Retour au chapitre',themes:['vec'],title:'Entraînement illimité : vecteurs',k:'Vecteurs (1) et (2)',back:'#c-vecteurs-exercices',intro:'Des questions sur les vecteurs, différentes à chaque série : lire un vecteur sur un quadrillage, Chasles, parallélogramme, coordonnées, milieu, norme, déterminant, colinéarité. Choisis « Vecteurs » seul ou ajoute d’autres thèmes.'}};
 function autos(T){
- document.title=(T?T.title:'Automatismes')+' — Maths 2de';app.style.removeProperty('--pc');if(!T&&A.sel.size===1&&A.sel.has('vec'))A.sel=new Set(THEMES.map(t=>t[0]));
- const best=S.au.length?Math.max(...S.au.map(x=>x.s)):null;
- app.innerHTML=`<a class="crumb" href="${T?T.back:'#accueil'}">← ${T?'Retour au chapitre':'Tous les chapitres'}</a>
+ const subj=T&&T.subject||'maths';A.subject=subj;setSub(subj);
+ document.title=(T?T.title:'Automatismes')+' — '+SUBJ[subj].name+' 2de';app.style.removeProperty('--pc');
+ if(!T&&([...A.sel].some(k=>!themesOf('maths').includes(k))||(A.sel.size===1&&A.sel.has('vec'))))A.sel=new Set(themesOf('maths'));
+ const au=S.au.filter(x=>(x.sub||'maths')===subj),best=au.length?Math.max(...au.map(x=>x.s)):null;
+ app.innerHTML=`<a class="crumb" href="${T?T.back:'#maths'}">← ${T?T.backLabel:'Maths : tous les chapitres'}</a>
  <div class="chead" style="--pc:var(--red)"><div class="k">${T?T.k:'Partie transversale · tous les jours'}</div><h1 style="font-size:clamp(26px,5vw,38px);margin:.1em 0 0">${T?T.title:'Automatismes'}</h1></div>
  <p>${T?T.intro:'10 questions rapides, <b>sans calculatrice</b>, à faire de tête ou au brouillon. Ce sont les réflexes demandés tout au long de la Seconde (et dans la première partie de l’épreuve anticipée de maths en Première). Les questions changent à chaque série.'}</p>
- <div class="chips" role="group" aria-label="Thèmes">${THEMES.map(([k,l])=>`<button class="chip" data-act="theme" data-k="${k}" aria-pressed="${A.sel.has(k)}">${l}</button>`).join('')}</div>
- <div class="acts"><button class="pri" data-act="astart">Commencer une série</button>${best!=null?`<span class="hist" style="align-self:center">Meilleur score : ${best}/10 · ${S.au.length} série${S.au.length>1?'s':''} faite${S.au.length>1?'s':''}</span>`:''}</div>
+ <div class="chips" role="group" aria-label="Thèmes">${THEMES.filter(t=>t[2]===subj).map(([k,l])=>`<button class="chip" data-act="theme" data-k="${k}" aria-pressed="${A.sel.has(k)}">${l}</button>`).join('')}</div>
+ <div class="acts"><button class="pri" data-act="astart">Commencer une série</button>${best!=null?`<span class="hist" style="align-self:center">Meilleur score : ${best}/10 · ${au.length} série${au.length>1?'s':''} faite${au.length>1?'s':''}</span>`:''}</div>
  <div id="aq"></div>`;
  topPill();
 }
@@ -565,7 +722,7 @@ function aShow(){const q=A.qs[A.i],box=$('#aq');
 function aAnswer(ok,shown){const box=$('#aq'),q=A.qs[A.i];A.res.push(ok);const fb=$('.fb',box);fb.className='fb '+(ok?'good':'bad');
  fb.innerHTML=ok?'Juste !':'Pas juste. '+(q.opts?'':fixc('La réponse attendue était $'+fmt(q.a)+'$.'));$('.sol',box).classList.remove('hidden');widen(box);$('#anext').classList.remove('hidden');tex(fb);$('#anext button').focus({preventScroll:true})}
 function aEnd(){const s=A.res.filter(Boolean).length,sec=Math.round((Date.now()-A.t0)/1000);const d=new Date();
- S.au.push({s,n:10,d:`${d.getDate()}/${d.getMonth()+1}`,t:sec});if(S.au.length>60)S.au=S.au.slice(-60);save();
+ S.au.push({s,n:10,d:`${d.getDate()}/${d.getMonth()+1}`,t:sec,sub:A.subject});if(S.au.length>120)S.au=S.au.slice(-120);save();
  $('#aq').innerHTML=`<div class="flash"><div class="note">${s}<span style="font-size:22px">/10</span></div><p>en ${Math.floor(sec/60)} min ${sec%60} s. ${s>=9?'Excellent, tes automatismes sont solides !':s>=7?'Bien ! Revois les questions ratées ci-dessous.':s>=5?'C’est un début : refais une série demain, les réflexes viennent avec la répétition.':'Pas de panique : relis chaque correction, puis refais une série en choisissant un seul thème.'}</p>
  <ol class="rev">${A.qs.map((q,j)=>`<li>${A.res[j]?'✓':'✗'} ${q.q}<br><span style="color:var(--mut)">${q.sol}</span></li>`).join('')}</ol>
  <div class="acts"><button class="pri" data-act="astart">Nouvelle série</button></div></div>`;enhance($('#aq'))}
@@ -583,8 +740,8 @@ app.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b|
  else if(act==='hint'){$('.hint',card).classList.toggle('hidden');widen(card)}
  else if(act==='sol'){const s=$('.sol',card);s.classList.toggle('hidden');widen(card);const e=c.exos[+card.dataset.i];if(e.type!=='open'&&!s.classList.contains('hidden')){const k=c.id+':'+card.dataset.i;if(S.ex[k]!=='ok'){S.ex[k]='vu';save()}}}
  else if(act==='self'){mark(card,b.dataset.v==='ok')}
- else if(act==='aiexo'){const e=c.exos[+card.dataset.i];askAI(PROF+`Chapitre : « ${c.title} ».\n\nÉnoncé de l’exercice : ${plain(e.q)}\n`+(e.opts?`Choix proposés : ${e.opts.map(plain).join(' | ')}\n`:'')+`\nCorrection du site : ${plain(e.sol)}\n\nElle n’a pas compris. Réexplique autrement, pas à pas, avec des mots simples, en partant de ce qu’elle sait sûrement déjà.`+FORMAT,$('.aiout',card))}
- else if(act==='askch'){const q=$('#askq').value.trim();if(!q)return;askAI(PROF+`Chapitre étudié : « ${c.title} ». Résumé du cours du site : ${plain(c.fiche).slice(0,2500)}\n\nQuestion de l’élève : ${q}`+FORMAT,$('#askout'))}
+ else if(act==='aiexo'){const e=c.exos[+card.dataset.i];askAI(prof(c)+`Chapitre : « ${c.title} ».\n\nÉnoncé de l’exercice : ${plain(e.q)}\n`+(e.opts?`Choix proposés : ${e.opts.map(plain).join(' | ')}\n`:'')+`\nCorrection du site : ${plain(e.sol)}\n\nElle n’a pas compris. Réexplique autrement, pas à pas, avec des mots simples, en partant de ce qu’elle sait sûrement déjà.`+FORMAT,$('.aiout',card))}
+ else if(act==='askch'){const q=$('#askq').value.trim();if(!q)return;askAI(prof(c)+`Chapitre étudié : « ${c.title} ». Résumé du cours du site : ${plain(c.fiche).slice(0,2500)}\n\nQuestion de l’élève : ${q}`+FORMAT,$('#askout'))}
  else if(act==='reset'){c.exos.forEach((e,i)=>delete S.ex[c.id+':'+i]);save();chapter(c,'exercices')}
  else if(act==='chrono'){startTimer(+b.dataset.m);b.textContent='Chrono lancé'}
  else if(act==='showcor'){$$('#panel .sol').forEach(s=>s.classList.remove('hidden'));widen($('#panel'));clearInterval(timerI);$('#tm').innerHTML='';updScore();$('#panel .bex').scrollIntoView({behavior:'smooth'})}
@@ -604,7 +761,7 @@ function route(){const h=location.hash.slice(1);clearInterval(timerI);$('#tm').i
  const m=h.match(/^c-([a-z0-9]+?)(?:-(fiche|methodes|exercices|bilan))?$/);
  if(m){const c=CH.find(x=>x.id===m[1]);if(c){const sameC=lastC===c.id;chapter(c,m[2]||'fiche');lastC=c.id;
   if(sameC){const t=$('.tabs');if(t){const y=t.getBoundingClientRect().top+scrollY-54;if(scrollY>y)scrollTo(0,y)}}else scrollTo(0,0);return}}
- lastC=null;const tr=h.match(/^entrainement-([a-z]+)$/);if(tr&&TRAIN[tr[1]]){A.sel=new Set(TRAIN[tr[1]].themes);autos(TRAIN[tr[1]])}else if(h==='automatismes'){autos()}else home();scrollTo(0,0)}
+ lastC=null;const tr=h.match(/^entrainement-([a-z]+)$/);if(tr&&TRAIN[tr[1]]){A.sel=new Set(TRAIN[tr[1]].themes);autos(TRAIN[tr[1]])}else if(h==='automatismes'){autos()}else if(h==='maths')home('maths');else if(h==='physique')home('pc');else home(SUB);scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 document.addEventListener('toggle',ev=>{if(ev.target.open)widen(ev.target)},true);
 }
